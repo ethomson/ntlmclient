@@ -544,6 +544,20 @@ NTLM_INLINE(bool) read_string(
 		return read_string_ascii(out, ntlm, message, string_len);
 }
 
+NTLM_INLINE(bool) skip_target_info_block(
+	ntlm_client *ntlm,
+	ntlm_buf *message,
+	uint16_t block_len)
+{
+	if (message->len - message->pos < block_len) {
+		ntlm_client_set_errmsg(ntlm, "truncated message");
+		return false;
+	}
+
+	message->pos += block_len;
+	return true;
+}
+
 NTLM_INLINE(bool) read_target_info_string(
 	char **out,
 	ntlm_client *ntlm,
@@ -551,15 +565,8 @@ NTLM_INLINE(bool) read_target_info_string(
 	uint16_t string_len,
 	bool unicode)
 {
-	if (*out) {
-		if (message->len - message->pos < string_len) {
-			ntlm_client_set_errmsg(ntlm, "truncated message");
-			return false;
-		}
-
-		message->pos += string_len;
-		return true;
-	}
+	if (*out)
+		return skip_target_info_block(ntlm, message, string_len);
 
 	return read_string(out, ntlm, message, string_len, unicode);
 }
@@ -614,8 +621,9 @@ NTLM_INLINE(bool) read_target_info(
 			done = true;
 			break;
 		default:
-			ntlm_client_set_errmsg(ntlm, "unknown target info block type");
-			return false;
+			if (!skip_target_info_block(ntlm, message, block_len))
+				return false;
+			break;
 		}
 	}
 
