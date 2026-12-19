@@ -490,7 +490,7 @@ NTLM_INLINE(bool) read_string_unicode(
 	char **out,
 	ntlm_client *ntlm,
 	ntlm_buf *message,
-	size_t string_len)
+	uint16_t string_len)
 {
 	size_t out_len;
 	int ret = ntlm_unicode_utf16_to_8(out,
@@ -508,7 +508,7 @@ NTLM_INLINE(bool) read_string_ascii(
 	char **out,
 	ntlm_client *ntlm,
 	ntlm_buf *message,
-	size_t string_len)
+	uint16_t string_len)
 {
 	char *str;
 
@@ -530,7 +530,7 @@ NTLM_INLINE(bool) read_string(
 	char **out,
 	ntlm_client *ntlm,
 	ntlm_buf *message,
-	size_t string_len,
+	uint16_t string_len,
 	bool unicode)
 {
 	if (message->len - message->pos < string_len) {
